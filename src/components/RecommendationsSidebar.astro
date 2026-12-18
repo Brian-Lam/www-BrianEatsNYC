@@ -1,0 +1,204 @@
+---
+import {
+  getCategoryLabel,
+  scoreRecommendations,
+  selectRecommendations,
+  type RecommendationItem,
+} from '../lib/recommend';
+
+interface Props {
+  current: {
+    id: string;
+    neighborhood: string;
+    borough: string;
+    category: string;
+    tags: string[];
+  };
+  candidates: RecommendationItem[];
+}
+
+const { current, candidates } = Astro.props;
+
+const initialScored = scoreRecommendations(current, candidates);
+const initialPicks = selectRecommendations(initialScored, 4, 0);
+---
+
+<aside
+  data-recommendations-sidebar
+  data-current-post={JSON.stringify(current)}
+  aria-label="Recommended spots"
+  class="rounded-2xl border border-stone-200/90 bg-white/85 p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900/60 lg:sticky lg:top-8"
+>
+  <div class="border-b border-stone-200/80 pb-3.5 dark:border-stone-800">
+    <h2 class="font-serif text-lg font-medium text-stone-900 dark:text-stone-100">
+      Recommended next
+    </h2>
+    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+      Nearby &amp; similar spots
+    </p>
+  </div>
+
+  <ul data-recommendations-list class="mt-4 space-y-3.5">
+    {initialPicks.length === 0 ? (
+      <li class="py-4 text-sm text-stone-500 dark:text-stone-400">
+        More spots across NYC coming soon.
+      </li>
+    ) : (
+      initialPicks.map(({ item, reasons }) => (
+        <li>
+          <a
+            href={item.url}
+            class="group flex items-start gap-3 rounded-xl p-2 -mx-2 transition-colors hover:bg-stone-100/80 dark:hover:bg-stone-800/70"
+          >
+            {item.coverSrc && (
+              <img
+                src={item.coverSrc}
+                alt={item.coverAlt ?? item.title}
+                width="80"
+                height="60"
+                loading="lazy"
+                class="h-15 w-20 shrink-0 rounded-lg bg-stone-200 object-cover dark:bg-stone-800"
+              />
+            )}
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <span class="font-semibold text-[#B84A2D] dark:text-[#E07A5F]">
+                  {getCategoryLabel(item.category)}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span class="truncate">{item.neighborhood}</span>
+              </div>
+              <h3 class="mt-0.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-stone-900 transition-colors group-hover:text-[#B84A2D] dark:text-stone-100 dark:group-hover:text-[#E07A5F]">
+                {item.title}
+              </h3>
+              <p class="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                {reasons.length > 0 ? `Matched: ${reasons.slice(0, 2).join(', ')}` : `${item.borough} · Recent pick`}
+              </p>
+            </div>
+          </a>
+        </li>
+      ))
+    )}
+  </ul>
+
+  <div class="mt-4 flex items-center justify-end border-t border-stone-200/80 pt-3 text-[11px] text-stone-500 dark:border-stone-800 dark:text-stone-400">
+    <a
+      href="/archive/"
+      class="font-medium text-stone-700 hover:text-[#B84A2D] dark:text-stone-300 dark:hover:text-[#E07A5F]"
+    >
+      All spots →
+    </a>
+  </div>
+</aside>
+
+<script>
+  import {
+    getCategoryLabel,
+    scoreRecommendations,
+    selectRecommendations,
+    type RecommendationItem,
+    type ScoredRecommendation,
+  } from '../lib/recommend';
+
+  async function initRecommendationsSidebar() {
+    const aside = document.querySelector<HTMLElement>('[data-recommendations-sidebar]');
+    if (!aside) return;
+
+    const rawCurrent = aside.dataset.currentPost;
+    if (!rawCurrent) return;
+
+    const current = JSON.parse(rawCurrent) as {
+      id: string;
+      neighborhood: string;
+      borough: string;
+      category: string;
+      tags: string[];
+    };
+
+    const listEl = aside.querySelector<HTMLUListElement>('[data-recommendations-list]');
+    if (!listEl) return;
+    const list = listEl;
+
+    function renderPicks(picks: ScoredRecommendation[]) {
+      list.replaceChildren();
+
+      if (picks.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'py-4 text-sm text-stone-500 dark:text-stone-400';
+        emptyLi.textContent = 'More spots across NYC coming soon.';
+        list.appendChild(emptyLi);
+        return;
+      }
+
+      for (const { item, reasons } of picks) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.className =
+          'group flex items-start gap-3 rounded-xl p-2 -mx-2 transition-colors hover:bg-stone-100/80 dark:hover:bg-stone-800/70';
+
+        if (item.coverSrc) {
+          const img = document.createElement('img');
+          img.src = item.coverSrc;
+          img.alt = item.coverAlt ?? item.title;
+          img.width = 80;
+          img.height = 60;
+          img.loading = 'lazy';
+          img.className =
+            'h-15 w-20 shrink-0 rounded-lg bg-stone-200 object-cover dark:bg-stone-800';
+          link.appendChild(img);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+
+        const metaRow = document.createElement('div');
+        metaRow.className =
+          'flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400';
+
+        const catSpan = document.createElement('span');
+        catSpan.className = 'font-semibold text-[#B84A2D] dark:text-[#E07A5F]';
+        catSpan.textContent = getCategoryLabel(item.category);
+
+        const dotSpan = document.createElement('span');
+        dotSpan.setAttribute('aria-hidden', 'true');
+        dotSpan.textContent = '·';
+
+        const hoodSpan = document.createElement('span');
+        hoodSpan.className = 'truncate';
+        hoodSpan.textContent = item.neighborhood;
+
+        metaRow.append(catSpan, dotSpan, hoodSpan);
+
+        const titleEl = document.createElement('h3');
+        titleEl.className =
+          'mt-0.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-stone-900 transition-colors group-hover:text-[#B84A2D] dark:text-stone-100 dark:group-hover:text-[#E07A5F]';
+        titleEl.textContent = item.title;
+
+        const reasonEl = document.createElement('p');
+        reasonEl.className = 'mt-1 text-[11px] text-stone-500 dark:text-stone-400';
+        reasonEl.textContent =
+          reasons.length > 0
+            ? `Matched: ${reasons.slice(0, 2).join(', ')}`
+            : `${item.borough} · Recent pick`;
+
+        body.append(metaRow, titleEl, reasonEl);
+        link.appendChild(body);
+        li.appendChild(link);
+        list.appendChild(li);
+      }
+    }
+
+    try {
+      const response = await fetch('/recommendations.json');
+      if (!response.ok) return;
+      const items = (await response.json()) as RecommendationItem[];
+      const scored = scoreRecommendations(current, items);
+      renderPicks(selectRecommendations(scored, 4, 0));
+    } catch {
+      return;
+    }
+  }
+
+  initRecommendationsSidebar();
+</script>

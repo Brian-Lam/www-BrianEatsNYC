@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DraftBadge from '../components/DraftBadge.astro';
+import QuickFiltersSidebar from '../components/QuickFiltersSidebar.astro';
+import { formatPostDate, getPostUrl, getVisiblePosts } from '../lib/posts';
+import { getCategoryLabel } from '../lib/recommend';
+
+const posts = await getVisiblePosts();
+---
+
+<BaseLayout
+  title="Archive"
+  description="Browse every food, coffee, bakery, and small local shop write-up on BrianEatsNYC.com."
+>
+  <section class="mb-10 border-b border-stone-200/90 pb-6 dark:border-stone-800">
+    <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#B84A2D] dark:text-[#E07A5F]">
+      Archive
+    </p>
+    <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-stone-900 dark:text-stone-100 sm:text-4xl">
+      Every spot across the five boroughs
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-stone-600 dark:text-stone-400">
+      Filter by borough or category to find neighborhood standbys, cheap eats, bakeries, and small local shops.
+    </p>
+  </section>
+
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div>
+      <div class="divide-y divide-stone-200/90 rounded-2xl border border-stone-200/90 bg-white/85 px-5 dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900/60 sm:px-6">
+        {posts.map((post) => (
+          <article
+            data-post-card
+            data-borough={post.data.borough}
+            data-category={post.data.category}
+            class="group py-5 first:pt-6 last:pb-6"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <span class="font-semibold text-[#B84A2D] dark:text-[#E07A5F]">
+                  {getCategoryLabel(post.data.category)}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{post.data.neighborhood}, {post.data.borough}</span>
+                {post.data.price && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.data.price}</span>
+                  </>
+                )}
+                {post.data.draft && <DraftBadge class="ml-1" />}
+              </div>
+
+              <time
+                datetime={post.data.date.toISOString()}
+                class="font-mono text-xs text-stone-500 dark:text-stone-400"
+              >
+                {formatPostDate(post.data.date)}
+              </time>
+            </div>
+
+            <h2 class="mt-2 font-serif text-xl font-medium text-stone-900 transition-colors group-hover:text-[#B84A2D] dark:text-stone-100 dark:group-hover:text-[#E07A5F] sm:text-2xl">
+              <a href={getPostUrl(post.id)}>{post.data.title}</a>
+            </h2>
+
+            <p class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+              {post.data.summary}
+            </p>
+
+            {post.data.verdict && (
+              <p class="mt-2 font-serif text-sm italic text-stone-700 dark:text-stone-300">
+                Verdict: “{post.data.verdict}”
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <div
+        data-empty-filter-state
+        class="mt-6 hidden rounded-2xl border border-dashed border-stone-300 bg-white/70 p-8 text-center dark:border-stone-700 dark:bg-stone-900/50"
+      >
+        <p class="font-serif text-xl text-stone-900 dark:text-stone-100">
+          No spots match that filter yet.
+        </p>
+        <p class="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+          Reset the filters to view the full archive.
+        </p>
+        <button
+          type="button"
+          data-empty-reset
+          class="mt-4 cursor-pointer rounded-full bg-stone-900 px-4 py-2 text-xs font-medium text-stone-50 transition-colors hover:bg-[#B84A2D] dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-[#E07A5F]"
+        >
+          Reset filters
+        </button>
+      </div>
+    </div>
+
+    <QuickFiltersSidebar posts={posts} title="Filter archive" />
+  </div>
+</BaseLayout>

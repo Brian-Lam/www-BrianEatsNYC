@@ -1,0 +1,30 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, image, type } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} image={image} type={type} />
+  </head>
+  <body class="min-h-screen bg-[#FAF8F5] text-stone-900 antialiased dark:bg-[#141210] dark:text-stone-100">
+    <div class="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
+  </body>
+</html>

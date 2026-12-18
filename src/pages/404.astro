@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="That corner of NYC could not be found.">
+  <section class="mx-auto max-w-xl py-12 text-center">
+    <p class="font-mono text-xs uppercase tracking-[0.2em] text-[#B84A2D] dark:text-[#E07A5F]">
+      404
+    </p>
+    <h1 class="mt-2 font-serif text-3xl font-medium text-stone-900 dark:text-stone-100 sm:text-4xl">
+      Wrong turn — nothing on this block
+    </h1>
+    <p class="mt-3 text-sm text-stone-600 dark:text-stone-400">
+      The page you are looking for might have moved or is still in drafts.
+    </p>
+    <div class="mt-6 flex justify-center gap-3">
+      <a
+        href="/"
+        class="rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#B84A2D] dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-[#E07A5F]"
+      >
+        Back to Latest
+      </a>
+      <a
+        href="/archive/"
+        class="rounded-full border border-stone-300 px-5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 dark:border-stone-700 dark:text-stone-200"
+      >
+        Browse Archive
+      </a>
+    </div>
+  </section>
+</BaseLayout>

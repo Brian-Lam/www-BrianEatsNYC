@@ -1,0 +1,116 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DraftBadge from '../../components/DraftBadge.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import RecommendationsSidebar from '../../components/RecommendationsSidebar.astro';
+import SpotInfoCard from '../../components/SpotInfoCard.astro';
+import {
+  formatPostDate,
+  getPublishedPosts,
+  getVisiblePosts,
+  toRecommendationItems,
+  type PostEntry,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const visiblePosts = await getVisiblePosts();
+  const publishedPosts = await getPublishedPosts();
+  const recommendationItems = await toRecommendationItems(publishedPosts);
+
+  return visiblePosts.map((post) => ({
+    params: { id: post.id },
+    props: { post, recommendationItems },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  recommendationItems: Awaited<ReturnType<typeof toRecommendationItems>>;
+}
+
+const { post, recommendationItems } = Astro.props;
+const { data, id } = post;
+const { Content } = await render(post);
+
+const ogImage = await getImage({
+  src: data.coverImage,
+  width: 1200,
+  height: 630,
+  format: 'jpeg',
+});
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  image={ogImage.src}
+  type="article"
+>
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-14">
+    <article class="min-w-0">
+      <header>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <time
+            datetime={data.date.toISOString()}
+            class="font-mono text-xs text-stone-500 dark:text-stone-400"
+          >
+            {formatPostDate(data.date)}
+          </time>
+          {data.draft && <DraftBadge />}
+        </div>
+
+        <h1 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-stone-900 dark:text-stone-100 sm:text-4xl lg:text-[2.65rem]">
+          {data.title}
+        </h1>
+
+        <p class="mt-3 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
+          {data.summary}
+        </p>
+      </header>
+
+      <figure class="mt-6 overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-100 dark:border-stone-800 dark:bg-stone-800">
+        <Image
+          src={data.coverImage}
+          alt={data.coverAlt ?? data.title}
+          widths={[640, 1000, 1440]}
+          sizes="(max-width: 1024px) 100vw, 760px"
+          loading="eager"
+          class="aspect-[16/10] w-full object-cover"
+        />
+      </figure>
+
+      <SpotInfoCard
+        address={data.address}
+        whatToTry={data.whatToTry}
+        verdict={data.verdict}
+        mapsUrl={data.mapsUrl}
+      />
+
+      <div class="prose editorial-prose prose-stone mt-8 max-w-none prose-lg dark:prose-invert">
+        <Content />
+      </div>
+
+      {data.gallery && data.gallery.length > 0 && (
+        <section aria-label="Photo gallery" class="mt-10">
+          <h2 class="font-serif text-2xl font-medium text-stone-900 dark:text-stone-100">
+            More photos
+          </h2>
+          <PhotoGrid photos={data.gallery} />
+        </section>
+      )}
+    </article>
+
+    <RecommendationsSidebar
+      current={{
+        id,
+        neighborhood: data.neighborhood,
+        borough: data.borough,
+        category: data.category,
+        tags: data.tags,
+      }}
+      candidates={recommendationItems}
+    />
+  </div>
+</BaseLayout>

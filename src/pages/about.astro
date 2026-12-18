@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TAGLINE } from '../lib/posts';
+---
+
+<BaseLayout title="About" description={SITE_TAGLINE}>
+  <article class="mx-auto max-w-2xl">
+    <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#B84A2D] dark:text-[#E07A5F]">
+      About
+    </p>
+    <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-stone-900 dark:text-stone-100 sm:text-4xl">
+      Hi, I'm Brian
+    </h1>
+
+    <div class="prose editorial-prose mt-6 max-w-none">
+      <p>
+        I was born and raised in Flushing, Queens, and I started{' '}
+        <strong>Brian Eats NYC</strong> as a simple place to keep track of my
+        favorite food spots and small local businesses across the city.
+      </p>
+      <p>
+        My favorite part of living here is wandering different neighborhoods and
+        stumbling into the hidden gems, longtime counters, bakeries, coffee
+        shops, and independent storefronts that make New York what it is.
+      </p>
+      <p>
+        Nothing fancy here. Just honest notes on places worth a detour, what to
+        try when you go, and the awesome small businesses around the city.
+      </p>
+
+      <h2>Explore</h2>
+      <p>
+        Browse every spot by borough or category in the{' '}
+        <a href="/archive/">archive</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

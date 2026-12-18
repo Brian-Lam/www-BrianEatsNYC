@@ -1,0 +1,22 @@
+---
+import { SITE_DOMAIN, SITE_TAGLINE } from '../lib/posts';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="mt-20 border-t border-stone-200/90 py-10 text-sm text-stone-600 dark:border-stone-800 dark:text-stone-400">
+  <div class="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+    <div>
+      <p class="font-serif text-base font-medium text-stone-900 dark:text-stone-100">
+        {SITE_DOMAIN}
+      </p>
+      <p class="mt-0.5 text-stone-500 dark:text-stone-400">{SITE_TAGLINE}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-5 text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400">
+      <a href="/" class="hover:text-[#B84A2D] dark:hover:text-[#E07A5F]">Latest</a>
+      <a href="/archive/" class="hover:text-[#B84A2D] dark:hover:text-[#E07A5F]">Archive</a>
+      <a href="/about/" class="hover:text-[#B84A2D] dark:hover:text-[#E07A5F]">About</a>
+      <span>© {year} BrianEatsNYC</span>
+    </div>
+  </div>
+</footer>

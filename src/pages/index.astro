@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import QuickFiltersSidebar from '../components/QuickFiltersSidebar.astro';
+import { getVisiblePosts, SITE_TAGLINE } from '../lib/posts';
+
+const posts = await getVisiblePosts();
+const [latestPost, ...restPosts] = posts;
+---
+
+<BaseLayout description={SITE_TAGLINE}>
+  <section class="mb-10 border-b border-stone-200/90 pb-8 dark:border-stone-800">
+    <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#B84A2D] dark:text-[#E07A5F]">
+      Five Boroughs
+    </p>
+    <h1 class="mt-2 max-w-3xl font-serif text-3xl font-medium tracking-tight text-stone-900 dark:text-stone-100 sm:text-4xl lg:text-5xl">
+      Neighborhood eats, bakeries, coffee, and small local spots across NYC.
+    </h1>
+  </section>
+
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="space-y-8">
+      {latestPost ? (
+        <>
+          <PostCard post={latestPost} featured />
+          {restPosts.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {restPosts.map((post) => (
+                <PostCard post={post} />
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="rounded-2xl border border-stone-200 bg-white/80 p-8 text-center dark:border-stone-800 dark:bg-stone-900/60">
+          <p class="font-serif text-xl text-stone-800 dark:text-stone-200">
+            No posts published yet.
+          </p>
+          <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">
+            Run <code class="font-mono">npm run new-post -- "Your Spot"</code> to start a draft.
+          </p>
+        </div>
+      )}
+
+      <div
+        data-empty-filter-state
+        class="hidden rounded-2xl border border-dashed border-stone-300 bg-white/70 p-8 text-center dark:border-stone-700 dark:bg-stone-900/50"
+      >
+        <p class="font-serif text-xl text-stone-900 dark:text-stone-100">
+          No spots match that filter yet.
+        </p>
+        <p class="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+          Try clearing one of the borough or category filters to see more spots.
+        </p>
+        <button
+          type="button"
+          data-empty-reset
+          class="mt-4 cursor-pointer rounded-full bg-stone-900 px-4 py-2 text-xs font-medium text-stone-50 transition-colors hover:bg-[#B84A2D] dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-[#E07A5F]"
+        >
+          Show all spots
+        </button>
+      </div>
+    </div>
+
+    <QuickFiltersSidebar posts={posts} title="Filter spots" />
+  </div>
+</BaseLayout>

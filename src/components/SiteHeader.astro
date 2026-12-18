@@ -1,0 +1,55 @@
+---
+import { SITE_TAGLINE, SITE_TITLE } from '../lib/posts';
+
+const pathname = Astro.url.pathname;
+const navLinks = [
+  { href: '/', label: 'Latest' },
+  { href: '/archive/', label: 'Archive' },
+  { href: '/about/', label: 'About' },
+];
+
+const isDev = import.meta.env.DEV;
+---
+
+<header class="border-b border-stone-200/90 bg-[#FAF8F5]/95 backdrop-blur-sm dark:border-stone-800 dark:bg-[#141210]/95">
+  {isDev && (
+    <div class="border-b border-amber-300/70 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200">
+      Local dev mode: <span class="font-mono font-semibold">DRAFT</span> posts are visible for previewing and excluded automatically from production builds.
+    </div>
+  )}
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
+    <div class="flex flex-col">
+      <a
+        href="/"
+        class="inline-flex items-baseline font-serif text-2xl font-semibold tracking-tight text-stone-900 transition-colors hover:text-[#B84A2D] dark:text-stone-100 dark:hover:text-[#E07A5F] sm:text-3xl"
+      >
+        {SITE_TITLE}
+      </a>
+      <p class="mt-0.5 text-sm text-stone-600 dark:text-stone-400">
+        {SITE_TAGLINE}
+      </p>
+    </div>
+
+    <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+      {navLinks.map((link) => {
+        const active =
+          link.href === '/'
+            ? pathname === '/'
+            : pathname.startsWith(link.href);
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              active
+                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100',
+            ]}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>

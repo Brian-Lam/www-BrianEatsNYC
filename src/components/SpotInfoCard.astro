@@ -1,0 +1,69 @@
+---
+interface Props {
+  address?: string;
+  whatToTry?: string;
+  verdict?: string;
+  mapsUrl?: string;
+}
+
+const { address, whatToTry, verdict, mapsUrl } = Astro.props;
+const tryText = whatToTry ?? verdict;
+const hasContent = Boolean(address || tryText || mapsUrl);
+---
+
+{hasContent && (
+  <aside
+    aria-label="Spot details"
+    class="my-6 rounded-xl border border-stone-200/90 bg-white/85 p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900/70"
+  >
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+      <dl class="space-y-3 text-sm">
+        {address && (
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              Address
+            </dt>
+            <dd class="mt-0.5 font-medium text-stone-900 dark:text-stone-100">
+              {address}
+            </dd>
+          </div>
+        )}
+
+        {tryText && (
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-[#B84A2D] dark:text-[#E07A5F]">
+              What to try
+            </dt>
+            <dd class="mt-0.5 font-serif text-base text-stone-900 dark:text-stone-100">
+              {tryText}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {mapsUrl && (
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#B84A2D]/30 bg-[#B84A2D]/10 px-3.5 py-1.5 text-xs font-semibold text-[#9A3B22] transition-colors hover:bg-[#B84A2D] hover:text-white dark:border-[#E07A5F]/40 dark:bg-[#E07A5F]/15 dark:text-[#F09A84] dark:hover:bg-[#E07A5F] dark:hover:text-stone-950"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          Google Maps
+        </a>
+      )}
+    </div>
+  </aside>
+)}

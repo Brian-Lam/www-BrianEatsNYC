@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Newsreader", "Georgia", "Cambria", "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-paper: #FAF8F5;
+  --color-paper-elevated: #FFFFFF;
+  --color-paper-muted: #F2EEE6;
+  --color-ink: #1C1917;
+  --color-ink-muted: #57534E;
+  --color-rule: #E5DFD3;
+  --color-accent: #B84A2D;
+  --color-accent-hover: #9A3B22;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #141210;
+    color: #F4EFE6;
+  }
+
+  ::selection {
+    background-color: rgba(184, 74, 45, 0.18);
+  }
+}
+
+.editorial-prose {
+  --tw-prose-body: #292524;
+  --tw-prose-headings: #1C1917;
+  --tw-prose-lead: #57534E;
+  --tw-prose-links: #B84A2D;
+  --tw-prose-bold: #1C1917;
+  --tw-prose-counters: #78716C;
+  --tw-prose-bullets: #A8A29E;
+  --tw-prose-hr: #E5DFD3;
+  --tw-prose-quotes: #1C1917;
+  --tw-prose-quote-borders: #B84A2D;
+  --tw-prose-captions: #78716C;
+  --tw-prose-code: #1C1917;
+  --tw-prose-pre-bg: #F2EEE6;
+}
+
+.dark .editorial-prose {
+  --tw-prose-body: #DFD8CE;
+  --tw-prose-headings: #FAF6EE;
+  --tw-prose-lead: #B8B0A4;
+  --tw-prose-links: #E07A5F;
+  --tw-prose-bold: #FAF6EE;
+  --tw-prose-counters: #A8A29E;
+  --tw-prose-bullets: #78716C;
+  --tw-prose-hr: #2E2924;
+  --tw-prose-quotes: #FAF6EE;
+  --tw-prose-quote-borders: #E07A5F;
+  --tw-prose-captions: #A8A29E;
+  --tw-prose-code: #FAF6EE;
+  --tw-prose-pre-bg: #1F1B18;
+}
+
+.editorial-prose h2,
+.editorial-prose h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.editorial-prose a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.editorial-prose img {
+  border-radius: 0.75rem;
+}

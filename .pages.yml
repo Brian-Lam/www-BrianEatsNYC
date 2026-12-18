@@ -1,0 +1,130 @@
+media:
+  name: posts-media
+  label: Post Photos
+  input: src/assets/posts
+  output: ../../assets/posts
+  extensions: [jpg, jpeg, png, webp, avif]
+
+content:
+  - name: posts
+    label: NYC Spots
+    type: collection
+    path: src/content/posts
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    view:
+      primary: title
+      fields: [title, neighborhood, borough, category, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: draft
+        label: Draft (hide from live site)
+        type: boolean
+        default: true
+
+      - name: summary
+        label: Short Summary
+        type: text
+        required: true
+
+      - name: coverImage
+        label: Cover Photo
+        type: image
+        required: true
+
+      - name: coverAlt
+        label: Cover Photo Alt Text
+        type: string
+
+      - name: category
+        label: Category
+        type: select
+        required: true
+        default: food
+        options:
+          values:
+            - value: food
+              label: Food
+            - value: coffee
+              label: Coffee
+            - value: shop
+              label: Shop
+            - value: bakery
+              label: Bakery
+            - value: other
+              label: Other
+
+      - name: borough
+        label: Borough
+        type: select
+        required: true
+        default: Manhattan
+        options:
+          values: [Queens, Brooklyn, Manhattan, Bronx, Staten Island]
+
+      - name: neighborhood
+        label: Neighborhood
+        type: string
+        required: true
+
+      - name: tags
+        label: Tags (used for recommendations)
+        type: string
+        list: true
+
+      - name: address
+        label: Address
+        type: string
+
+      - name: mapsUrl
+        label: Google Maps URL
+        type: string
+
+      - name: whatToTry
+        label: What to Try
+        type: text
+
+      - name: price
+        label: Price (optional)
+        type: select
+        options:
+          values: ['$', '$$', '$$$']
+
+      - name: verdict
+        label: Short Verdict (optional)
+        type: string
+
+      - name: gallery
+        label: Photo Gallery
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Photo
+            type: image
+            required: true
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption
+            type: string
+
+      - name: body
+        label: Article Body
+        type: rich-text
