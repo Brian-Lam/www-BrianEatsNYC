@@ -66,8 +66,13 @@ Whenever `npm run build` runs (locally or automatically in GitHub Actions on `gi
 - **Validates paths at build time** so broken image references fail fast instead of shipping broken images.
 - **Generates responsive sizes** (`srcset`) tailored to each layout (cards, hero covers, `PhotoGrid` galleries, `1200x630` social share previews, and `240x180` thumbnails for `/recommendations.json`).
 - **Converts and compresses** images to modern `.webp` assets with content-hashed filenames in `dist/_astro/` for long-term browser caching, while leaving your original files in `src/assets/posts/` untouched.
+- **Applies a subtle "Brian Eats NYC" watermark** at the bottom-right corner of full-size photos (configured in [`src/services/watermark-service.ts`](src/services/watermark-service.ts) and [`astro.config.mjs`](astro.config.mjs); skipped on small sidebar thumbnails).
 
-> **Important:** Keep post photos inside `src/assets/posts/` rather than `public/`. Files in `public/` are copied verbatim without resizing or `.webp` conversion.
+> **Important:** Keep post photos inside `src/assets/posts/` rather than `public/`. Files in `public/` are copied verbatim without resizing, watermarking, or `.webp` conversion.
+
+## Drafting posts with Gemini
+
+See [`GEMINI_POST_INSTRUCTIONS.md`](GEMINI_POST_INSTRUCTIONS.md) for a copy-pasteable prompt you can give to Gemini along with your rough notes and photo filenames to generate the CLI command, filepaths, and complete `.md` post in your voice.
 
 1. **Cover photo:** Replace `src/assets/posts/<slug>/cover.png` (or update `coverImage` in frontmatter to point to `../../assets/posts/<slug>/your-photo.jpg`).
 2. **Photo grid via frontmatter (Markdown or MDX):** Add a `gallery` array to your post frontmatter:

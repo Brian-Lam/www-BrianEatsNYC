@@ -6,6 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://brianeatsnyc.com',
+  image: {
+    service: {
+      entrypoint: './src/services/watermark-service.ts',
+    },
+  },
   integrations: [
     mdx(),
     sitemap(),
